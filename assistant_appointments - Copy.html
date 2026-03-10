@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Assistant & Appointments</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #020617 0, #000 55%);
+      color: #e5e7eb;
+      min-height: 100vh;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      padding: 24px;
+    }
+    .layout {
+      display: flex;
+      gap: 20px;
+      width: 100%;
+      max-width: 1100px;
+    }
+    .panel {
+      flex: 1;
+      background: rgba(15,23,42,0.95);
+      border-radius: 18px;
+      padding: 20px 22px;
+      border: 1px solid rgba(148,163,184,0.35);
+      box-shadow: 0 18px 45px rgba(0,0,0,0.65);
+      backdrop-filter: blur(16px);
+      display: flex;
+      flex-direction: column;
+      min-height: 420px;
+    }
+    h1, h2 {
+      margin: 0 0 8px;
+    }
+    h1 {
+      font-size: 20px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #a5b4fc;
+    }
+    h2 {
+      font-size: 17px;
+      color: #e5e7eb;
+    }
+    .sub {
+      font-size: 12px;
+      color: #9ca3af;
+      margin-bottom: 14px;
+    }
+
+    form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 12px;
+      margin-bottom: 14px;
+    }
+    form .full {
+      grid-column: 1 / -1;
+    }
+    label {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 4px;
+      color: #9ca3af;
+    }
+    input, textarea, select {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid rgba(55,65,81,0.95);
+      padding: 8px 9px;
+      font-size: 13px;
+      background: rgba(15,23,42,0.9);
+      color: #e5e7eb;
+    }
+    textarea {
+      resize: vertical;
+      min-height: 46px;
+    }
+    input:focus, textarea:focus, select:focus {
+      outline: 2px solid #4f46e5;
+      outline-offset: 1px;
+      border-color: transparent;
+    }
+
+    .btn-primary {
+      border-radius: 999px;
+      border: none;
+      padding: 9px 0;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      background: linear-gradient(135deg,#4f46e5,#6366f1);
+      color: white;
+      box-shadow: 0 10px 24px rgba(99,102,241,0.45);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.15s ease;
+    }
+    .btn-primary:active {
+      transform: translateY(1px) scale(0.99);
+      box-shadow: none;
+    }
+
+    .appointments-list {
+      margin-top: 8px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(31,41,55,0.9);
+      flex: 1;
+      overflow: auto;
+      font-size: 13px;
+    }
+    .appt-empty {
+      color: #6b7280;
+      font-size: 12px;
+      padding: 8px 0;
+    }
+    .appt-item {
+      border-radius: 12px;
+      border: 1px solid rgba(55,65,81,0.9);
+      background: rgba(15,23,42,0.85);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+    .appt-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .appt-title {
+      font-weight: 600;
+      color: #e5e7eb;
+    }
+    .appt-meta {
+      font-size: 11px;
+      color: #9ca3af;
+    }
+    .appt-notes {
+      font-size: 12px;
+      color: #d1d5db;
+    }
+    .appt-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .btn-small {
+      border-radius: 999px;
+      border: none;
+      padding: 4px 9px;
+      font-size: 11px;
+      cursor: pointer;
+      background: #111827;
+      color: #e5e7eb;
+      border: 1px solid rgba(75,85,99,0.9);
+    }
+    .btn-small.danger {
+      border-color: rgba(248,113,113,0.9);
+      color: #fecaca;
+    }
+
+    .ai-status {
+      font-size: 12px;
+      color: #9ca3af;
+      margin-bottom: 12px;
+    }
+    .bubble {
+      background: rgba(15,23,42,0.9);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: #e5e7eb;
+      min-height: 40px;
+      margin-bottom: 10px;
+      border: 1px solid rgba(55,65,81,0.9);
+      overflow-wrap: anywhere;
+    }
+    .bubble span.label {
+      display: inline-block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #9ca3af;
+      margin-bottom: 4px;
+    }
+    .ai-controls {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .ai-btn {
+      flex: 1;
+      border-radius: 999px;
+      border: none;
+      padding: 10px 0;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.15s ease;
+    }
+    .ai-btn:active {
+      transform: translateY(1px) scale(0.99);
+      box-shadow: none;
+    }
+    #micBtn {
+      background: linear-gradient(135deg,#22c55e,#16a34a);
+      color: white;
+      box-shadow: 0 10px 24px rgba(34,197,94,0.4);
+    }
+    #micBtn.listening {
+      background: linear-gradient(135deg,#ef4444,#b91c1c);
+      box-shadow: 0 10px 28px rgba(239,68,68,0.6);
+    }
+    #speakBtn {
+      background: #111827;
+      color: #e5e7eb;
+      border: 1px solid rgba(75,85,99,0.9);
+    }
+    .ai-note {
+      margin-top: 10px;
+      font-size: 11px;
+      color: #9ca3af;
+    }
+
+    @media (max-width: 900px) {
+      body { padding: 14px; }
+      .layout { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <div class="panel" id="appointmentsPanel">
+      <h1>Appointments</h1>
+      <div class="sub">Create and manage simple appointments. Stored locally in your browser.</div>
+
+      <h2>New appointment</h2>
+      <form id="apptForm">
+        <div class="full">
+          <label for="name">Name</label>
+          <input id="name" required placeholder="Person or client name" />
+        </div>
+        <div>
+          <label for="date">Date</label>
+          <input id="date" type="date" required />
+        </div>
+        <div>
+          <label for="time">Time</label>
+          <input id="time" type="time" required />
+        </div>
+        <div class="full">
+          <label for="notes">Notes / Reason</label>
+          <textarea id="notes" placeholder="What is this appointment for?"></textarea>
+        </div>
+        <div class="full">
+          <button class="btn-primary" type="submit">Add appointment</button>
+        </div>
+      </form>
+
+      <h2>Upcoming</h2>
+      <div class="appointments-list" id="appointmentsList">
+        <div class="appt-empty">No appointments yet. Add one above.</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h1>Voice Assistant</h1>
+      <div class="ai-status" id="status">Ready. Click “Hold to Talk”.</div>
+
+      <div class="bubble" id="userBubble">
+        <span class="label">You</span>
+        <div id="userText">Say something to start…</div>
+      </div>
+
+      <div class="bubble" id="aiBubble">
+        <span class="label">Assistant</span>
+        <div id="aiText">
+          Hi, I’m your local voice assistant. Ask me about time, date, or say “read my appointments”.
+        </div>
+      </div>
+
+      <div class="ai-controls">
+        <button class="ai-btn" id="micBtn">🎤 Hold to Talk</button>
+        <button class="ai-btn" id="speakBtn">🔊 Repeat Reply</button>
+      </div>
+
+      <div class="ai-note">
+        Works best in Chrome / Edge. Allow microphone access when asked.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const apptForm = document.getElementById('apptForm');
+    const apptListEl = document.getElementById('appointmentsList');
+
+    function loadAppointments() {
+      try {
+        return JSON.parse(localStorage.getItem('appointments_v1') || '[]');
+      } catch {
+        return [];
+      }
+    }
+    function saveAppointments(list) {
+      localStorage.setItem('appointments_v1', JSON.stringify(list));
+    }
+    function renderAppointments() {
+      const appts = loadAppointments();
+      apptListEl.innerHTML = '';
+      if (!appts.length) {
+        const empty = document.createElement('div');
+        empty.className = 'appt-empty';
+        empty.textContent = 'No appointments yet. Add one above.';
+        apptListEl.appendChild(empty);
+        return;
+      }
+      appts
+        .sort((a, b) => new Date(a.date + 'T' + (a.time || '00:00')) - new Date(b.date + 'T' + (b.time || '00:00')))
+        .forEach((appt, index) => {
+          const item = document.createElement('div');
+          item.className = 'appt-item';
+
+          const header = document.createElement('div');
+          header.className = 'appt-header';
+
+          const title = document.createElement('div');
+          title.className = 'appt-title';
+          title.textContent = appt.name || 'Untitled';
+
+          const meta = document.createElement('div');
+          meta.className = 'appt-meta';
+          const dateStr = appt.date || 'No date';
+          const timeStr = appt.time || 'No time';
+          meta.textContent = dateStr + ' • ' + timeStr;
+
+          header.appendChild(title);
+          header.appendChild(meta);
+          item.appendChild(header);
+
+          if (appt.notes) {
+            const notes = document.createElement('div');
+            notes.className = 'appt-notes';
+            notes.textContent = appt.notes;
+            item.appendChild(notes);
+          }
+
+          const actions = document.createElement('div');
+          actions.className = 'appt-actions';
+
+          const readBtn = document.createElement('button');
+          readBtn.className = 'btn-small';
+          readBtn.textContent = 'Read out';
+          readBtn.addEventListener('click', () => {
+            const line = describeAppointment(appt);
+            speakText(line);
+          });
+
+          const delBtn = document.createElement('button');
+          delBtn.className = 'btn-small danger';
+          delBtn.textContent = 'Delete';
+          delBtn.addEventListener('click', () => {
+            const all = loadAppointments();
+            all.splice(index, 1);
+            saveAppointments(all);
+            renderAppointments();
+          });
+
+          actions.appendChild(readBtn);
+          actions.appendChild(delBtn);
+          item.appendChild(actions);
+
+          apptListEl.appendChild(item);
+        });
+    }
+
+    function describeAppointment(appt) {
+      let line = `Appointment with ${appt.name || 'someone'}`;
+      if (appt.date) line += ` on ${appt.date}`;
+      if (appt.time) line += ` at ${appt.time}`;
+      if (appt.notes) line += `. Notes: ${appt.notes}`;
+      return line;
+    }
+
+    apptForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('name').value.trim();
+      const date = document.getElementById('date').value;
+      const time = document.getElementById('time').value;
+      const notes = document.getElementById('notes').value.trim();
+
+      if (!name || !date || !time) {
+        alert('Please fill in name, date, and time.');
+        return;
+      }
+      const current = loadAppointments();
+      current.push({ name, date, time, notes });
+      saveAppointments(current);
+      renderAppointments();
+      apptForm.reset();
+    });
+
+    renderAppointments();
+
+    const statusEl = document.getElementById('status');
+    const micBtn = document.getElementById('micBtn');
+    const speakBtn = document.getElementById('speakBtn');
+    const userTextEl = document.getElementById('userText');
+    const aiTextEl = document.getElementById('aiText');
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.lang = 'en-US';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      recognition.onstart = () => {
+        statusEl.textContent = 'Listening… release button to stop.';
+        micBtn.classList.add('listening');
+      };
+
+      recognition.onend = () => {
+        statusEl.textContent = 'Processing or idle.';
+        micBtn.classList.remove('listening');
+      };
+
+      recognition.onerror = (e) => {
+        statusEl.textContent = 'Error: ' + e.error;
+      };
+
+      recognition.onresult = (event) => {
+        const text = event.results[0][0].transcript;
+        userTextEl.textContent = text;
+        respondAsAI(text);
+      };
+    } else {
+      statusEl.textContent = 'Speech recognition not supported in this browser.';
+      micBtn.disabled = true;
+    }
+
+    function respondAsAI(input) {
+      const lower = (input || '').toLowerCase();
+      let reply;
+
+      if (!input.trim()) {
+        reply = "I didn't catch that. Try speaking again.";
+      } else if (lower.includes('hello') || lower.includes('hi')) {
+        reply = 'Hello! How can I help you today?';
+      } else if (lower.includes('time')) {
+        reply = "Right now it's " + new Date().toLocaleTimeString();
+      } else if (lower.includes('date') || lower.includes('day')) {
+        reply = "Today is " + new Date().toLocaleDateString();
+      } else if (lower.includes('appointment') && (lower.includes('read') || lower.includes('list') || lower.includes('show'))) {
+        const appts = loadAppointments();
+        if (!appts.length) {
+          reply = 'You have no saved appointments.';
+        } else {
+          const first = appts
+            .slice()
+            .sort((a, b) => new Date(a.date + 'T' + (a.time || '00:00')) - new Date(b.date + 'T' + (b.time || '00:00')))[0];
+          reply = 'Here is your next appointment. ' + describeAppointment(first);
+        }
+      } else if (lower.includes('name')) {
+        reply = "I'm a small voice assistant running locally in your browser.";
+      } else if (lower.includes('thank')) {
+        reply = "You’re welcome!";
+      } else {
+        reply = 'You said: "' + input + '". I am a simple offline assistant, so I cannot look things up online, but I heard you clearly.';
+      }
+
+      aiTextEl.textContent = reply;
+      speakText(reply);
+      statusEl.textContent = 'Ready. Hold button to talk again.';
+    }
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) {
+        statusEl.textContent = 'Speech synthesis not supported in this browser.';
+        return;
+      }
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'en-US';
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(utterance);
+    }
+
+    if (recognition) {
+      micBtn.addEventListener('mousedown', () => {
+        try { recognition.start(); } catch (e) {}
+      });
+      micBtn.addEventListener('mouseup', () => {
+        try { recognition.stop(); } catch (e) {}
+      });
+      micBtn.addEventListener('mouseleave', () => {
+        try { recognition.stop(); } catch (e) {}
+      });
+
+      micBtn.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        try { recognition.start(); } catch (e2) {}
+      }, { passive: false });
+
+      micBtn.addEventListener('touchend', (e) => {
+        e.preventDefault();
+        try { recognition.stop(); } catch (e2) {}
+      });
+    }
+
+    speakBtn.addEventListener('click', () => {
+      const text = aiTextEl.textContent || '';
+      if (text.trim()) speakText(text);
+    });
+  </script>
+</body>
+</html>
